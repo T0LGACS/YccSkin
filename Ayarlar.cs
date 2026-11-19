@@ -19,7 +19,7 @@ public class Ayarlar : BasePluginConfig
     [JsonPropertyName("FaceitAdres")] public string FaceitAdres { get; set; } = "";
     [JsonPropertyName("FaceitAnahtari")] public string FaceitAnahtari { get; set; } = "";
     [JsonPropertyName("FaceitAraciSifre")] public string FaceitAraciSifre { get; set; } = "";
-    [JsonPropertyName("FaceitRozetleri")] public List<int> FaceitRozetleri { get; set; } = new() { 1339, 1340, 1341, 1342, 1343, 1344, 1357, 1358, 1359, 1360 };   // YccRozet eklentisinde seviye resmine çevrilen madalyalar
+    [JsonPropertyName("FaceitRozetleri")] public List<int> FaceitRozetleri { get; set; } = new() { 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1016, 1017, 1018 };   // YccRozet eklentisinde seviye resmine çevrilen Harita Jetonları (2026-11-19'a kadar 2016/2017 Hizmet Madalyaları: madalyası olan ana menüde FACEIT resmi görüyordu)
 }
 
 public class VeritabaniAyar
