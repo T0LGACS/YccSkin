@@ -17,6 +17,9 @@ public class Ayarlar : BasePluginConfig
     // adresi, FaceitAraciSifre aracının beklediği şifre. Aracı yoksa doğrudan FACEIT adresi ve FaceitAnahtari kullanılır.
     // FaceitRozetleri: seviye 1..10 için rozet numarası. Adres boşsa özellik kapalı.
     [JsonPropertyName("FaceitAdres")] public string FaceitAdres { get; set; } = "";
+    // FACEIT seviyesine göre pin (FaceitRozetleri) takılsın mı. 2026-11-19 kapatıldı: pin resmi artık FACEIT resmine çevrilemiyor,
+    // oyuncu gerçek 2016/2017 madalyasını takmış gibi görünüyordu. Seviye etiket ve giriş panelinde gösteriliyor.
+    [JsonPropertyName("FaceitPin")] public bool FaceitPin { get; set; } = false;
     // Skor tablosunda "[FACEIT 7]" etiketi (Faceit.cs, 2026-11-19)
     [JsonPropertyName("FaceitEtiketi")] public bool FaceitEtiketi { get; set; } = true;
     [JsonPropertyName("FaceitAnahtari")] public string FaceitAnahtari { get; set; } = "";

@@ -113,7 +113,7 @@ for di, v in items:
         # resimle tek kart olur; diğer numara "esler"e yazılır ki onu seçmiş oyuncunun seçimi tanınsın (sunucu sahibi 2026-11-16)
         resim_yolu = alan(v, "image_inventory")
         if not alan(v, "item_name") or not resim_yolu: continue
-        if di in FACEIT_ROZET: gorunen = f"FACEIT Seviye {FACEIT_ROZET[di]}"   # resmi YccRozet Workshop eklentisiyle seviye ikonuna çevrili
+        if di in FACEIT_ROZET: continue   # FACEIT pini 2026-11-19 kapatıldı (YccSkin FaceitPin); bu madalyalar listede yok
         es = next((r for r in rozetler if r["isim"] == gorunen and r["_resim"] == resim_yolu), None)
         if es: es.setdefault("esler", []).append(di)
         else: rozetler.append({"defindex": di, "isim": gorunen, "_resim": resim_yolu})

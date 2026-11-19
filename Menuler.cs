@@ -256,7 +256,7 @@ public partial class YccSkin
         var faceitMi = Config.FaceitRozetleri.Contains(simdiki) || simdiki == FaceitIstek;
         var m = new TusMenu("Rozet");
         m.Ekle(Isaret(simdiki == 0, "Yok"), a => ListeKaydet(a, "Rozet", x => x.Rozet, "wp_player_pins", "id", 0, "Yok"));
-        if (Config.FaceitAdres != "") m.Ekle(Isaret(faceitMi, "FACEIT seviyem (otomatik)"), FaceitSec);
+        if (Config.FaceitAdres != "" && Config.FaceitPin) m.Ekle(Isaret(faceitMi, "FACEIT seviyem (otomatik)"), FaceitSec);
         foreach (var r in _veri.Rozetler.Where(r => !Config.FaceitRozetleri.Contains(r.Defindex)))
         {
             var (i, ad) = (r.Defindex, r.Isim);

@@ -91,8 +91,10 @@ public partial class YccSkin : BasePlugin, IPluginConfig<Ayarlar>
                 int? seviye = null;
                 var istendi = s.Rozet.Values.Contains(FaceitIstek);
                 var soruldu = false;
-                if (istendi) { (faceit, seviye) = await FaceitRozetAta(sid, s); soruldu = true; }
-                else if (s.Rozet.Count == 0 && Config.FaceitAdres != "")
+                if (istendi && !Config.FaceitPin)   // eskiden "FACEIT seviyem" seçilmiş: pin kaldırılır, oyuncunun kendi pini görünür
+                    foreach (var t in new[] { 2, 3 }) { s.Rozet.Remove(t); await _db.TakimDegeri("wp_player_pins", "id", sid, t, null); }
+                else if (istendi) { (faceit, seviye) = await FaceitRozetAta(sid, s); soruldu = true; }
+                else if (s.Rozet.Count == 0 && Config.FaceitAdres != "" && Config.FaceitPin)   // pin kapalıyken seviye 12 saatlik önbellekten (FaceitGuncel)
                 {
                     soruldu = true;
                     if ((faceit = FaceitRozeti(Config.FaceitRozetleri, seviye = await FaceitSeviye(sid))) > 0)
@@ -108,7 +110,7 @@ public partial class YccSkin : BasePlugin, IPluginConfig<Ayarlar>
                     _secim[sid] = s;
                     _faceit[sid] = fSeviye;
                     AddTimer(2f, () => FaceitEtiketTak(p));   // YccTemel'in [YCC] etiketinden (1,5 sn) sonra
-                    if (faceit > 0) Yaz(p, $"FACEIT seviyene göre {{GREEN}}Lvl {seviye}{{DEFAULT}} rozetin takıldı. Değiştirmek için !pin ya da yccteam.com.tr");
+                    if (faceit > 0 && Config.FaceitPin) Yaz(p, $"FACEIT seviyene göre {{GREEN}}Lvl {seviye}{{DEFAULT}} rozetin takıldı. Değiştirmek için !pin ya da yccteam.com.tr");
                     else if (istendi) Yaz(p, "{RED}FACEIT hesabın bulunamadı{DEFAULT}, rozet takılmadı. Steam hesabın FACEIT'e bağlı olmalı.");
                     // İlk girişte oyuncu çoğu zaman seçimler yüklenmeden doğuyor: yüklenince hemen uygula
                     if (p.PawnIsAlive) { OyuncuUygula(p); SilahYenile(p, _ => true); }
