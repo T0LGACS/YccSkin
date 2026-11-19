@@ -1,4 +1,6 @@
 using System.Text.Json;
+using CounterStrikeSharp.API;
+using CounterStrikeSharp.API.Core;
 
 namespace YccSkin;
 
@@ -42,4 +44,33 @@ public partial class YccSkin
     // Seviye 1..10 -> ayardaki rozet; geçersizse 0
     public static int FaceitRozeti(IReadOnlyList<int> rozetler, int? seviye) =>
         seviye is >= 1 and <= 10 && rozetler.Count >= seviye ? rozetler[seviye.Value - 1] : 0;
+
+    // ---- Skor tablosunda FACEIT seviyesi (2026-11-19). Pin resmini değiştirmek artık mümkün değil: Workshop paketleyicisi
+    // oyunun kendi resimlerini ezen dosyaları pakete koymuyor. Seviye "[FACEIT 7]" etiketiyle gösterilir; YccTemel bu
+    // etiketi "[YCC]" ile ezmez. Seviye ycc_faceit tablosunda, giriş paneli (YccRank) de oradan okur.
+    private readonly Dictionary<ulong, int> _faceit = new();   // sadece ana iş parçacığı
+    public static string FaceitEtiketi(int seviye) => $"[FACEIT {seviye}]";
+
+    // Bu girişte zaten sorulduysa (soruldu) o değer yazılır; yoksa kayıt 12 saatten eskiyse FACEIT'e sorulur.
+    private async Task<int> FaceitGuncel(ulong sid, int? soruldu)
+    {
+        if (Config.FaceitAdres == "") return 0;
+        if (soruldu == null)
+        {
+            var (eski, guncel) = await _db.FaceitOku(sid);
+            if (guncel != null && DateTime.UtcNow - guncel.Value < TimeSpan.FromHours(12)) return eski;
+            soruldu = await FaceitSeviye(sid) ?? 0;
+        }
+        await _db.FaceitYaz(sid, soruldu.Value);
+        return soruldu.Value;
+    }
+
+    private void FaceitEtiketTak(CCSPlayerController? p)
+    {
+        if (!Config.FaceitEtiketi || !Gercek(p) || !_faceit.TryGetValue(p!.SteamID, out var s) || s <= 0) return;
+        var t = FaceitEtiketi(s);
+        if (p.Clan == t) return;
+        p.Clan = t;
+        Utilities.SetStateChanged(p, "CCSPlayerController", "m_szClan");
+    }
 }

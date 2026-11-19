@@ -109,4 +109,28 @@ public class Veritabani(VeritabaniAyar a)
             ("@s", sid.ToString()), ("@c", ct), ("@t", t));
         await q.ExecuteNonQueryAsync();
     }
+
+    // FACEIT seviyesi (2026-11-19): skor tablosu etiketi ve giriş paneli (YccRank) buradan okur. 0 = hesap yok.
+    public async Task FaceitTablo()
+    {
+        await using var c = await Ac();
+        await using var q = Komut(c, "CREATE TABLE IF NOT EXISTS ycc_faceit (steamid bigint unsigned NOT NULL PRIMARY KEY, seviye tinyint NOT NULL, guncel datetime NOT NULL) ENGINE=InnoDB");
+        await q.ExecuteNonQueryAsync();
+    }
+
+    public async Task<(int seviye, DateTime? guncel)> FaceitOku(ulong sid)
+    {
+        await using var c = await Ac();
+        await using var q = Komut(c, "SELECT seviye, guncel FROM ycc_faceit WHERE steamid = @s", ("@s", sid));
+        await using var r = await q.ExecuteReaderAsync();
+        return await r.ReadAsync() ? (r.GetInt32(0), r.GetDateTime(1)) : (0, null);
+    }
+
+    public async Task FaceitYaz(ulong sid, int seviye)
+    {
+        await using var c = await Ac();
+        await using var q = Komut(c, "INSERT INTO ycc_faceit (steamid, seviye, guncel) VALUES (@s, @v, UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE seviye = @v, guncel = UTC_TIMESTAMP()",
+            ("@s", sid), ("@v", seviye));
+        await q.ExecuteNonQueryAsync();
+    }
 }

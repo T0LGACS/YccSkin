@@ -89,8 +89,8 @@ def skinler(esya_adi):
                    for k in l), key=lambda x: x["isim"])
 
 silahlar, bicaklar, eldivenler, ajanlar, rozetler = [], [], [], [], []
-# YccRozet: neredeyse kimsede olmayan Harita Jetonları (2026-11-19 öncesi 2016/2017 hizmet madalyaları) FACEIT seviye 1-10 rozeti olarak kullanılıyor (YccSkin FaceitRozetleri ile aynı sıra)
-FACEIT_ROZET = {d: i + 1 for i, d in enumerate([1004, 1005, 1006, 1007, 1008, 1009, 1010, 1016, 1017, 1018])}
+# YccRozet: 2016/2017 hizmet madalyaları FACEIT seviye 1-10 rozeti olarak kullanılıyor (2026-11-19: resim değiştirme artık paketlenmiyor) (YccSkin FaceitRozetleri ile aynı sıra)
+FACEIT_ROZET = {d: i + 1 for i, d in enumerate([1339, 1340, 1341, 1342, 1343, 1344, 1357, 1358, 1359, 1360])}
 dogal = lambda x: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", x["isim"])]   # "Seviye 10", "Seviye 2"den sonra gelsin
 for di, v in items:
     ad = v.al("name", "")

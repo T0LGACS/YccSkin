@@ -3,3 +3,6 @@ obj/
 .vs/
 __pycache__/
 *.user
+
+# Eski madalya/jeton derleme yedekleri (yerelde kalır)
+rozet/eski-madalya-20261119/
