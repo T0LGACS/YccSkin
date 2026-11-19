@@ -1,28 +1,44 @@
 #!/bin/bash
-# FACEIT rozetleri: 2016/2017 Hizmet Madalyaları -> Harita Jetonları geçişi (2026-11-19). VDS'te root ile, ycc_rozet Workshop'ta
+# FACEIT rozetleri: 2016/2017 Hizmet Madalyaları -> Harita Jetonları geçişi (2026-11-19). VDS'te root ile, Workshop'ta eklenti
 # güncellendikten SONRA ve sunucu sahibi yeniden başlatmayı onayladıktan sonra çalıştırılır.
-#   bash gecis.sh kontrol  -> sadece Workshop'taki yeni rozet paketini indirip içinde jeton resimleri var mı bakar
+# Önce ycc_hud'a bakar: jeton resimleri ycc_hud paketine girdiyse rozet eklentisi bırakılır (tek eklenti, mm_extra_addons sadece
+# ycc_hud). Girmediyse ycc_rozet paketine bakar (iki eklenti devam).
+#   bash gecis.sh kontrol  -> sadece paketleri indirip içinde jeton resimleri var mı bakar
 #   bash gecis.sh uygula   -> paketi üç sunucuya koyar, YccSkin'i yükler, veritabanı ve site kataloğunu çevirir, sunucuları yeniden başlatır
 set -e
-ROZET=3840799699
+HUD=3842072928; ROZET=3840799699
 ESKI=(1339 1340 1341 1342 1343 1344 1357 1358 1359 1360)
 YENI=(1004 1005 1006 1007 1008 1009 1010 1016 1017 1018)
-IN=/tmp/rozetindir; P=$IN/steamapps/workshop/content/730/$ROZET
+IN=/tmp/rozetindir
 
+# $1 Workshop numarası: paketi indirir, jeton resimleri tam ve eski madalya yoksa 0 döner
+paket_hazir() {
+  local P=$IN/steamapps/workshop/content/730/$1
+  sudo -u cs2 /home/cs2/steamcmd/steamcmd.sh +force_install_dir "$IN" +login anonymous +workshop_download_item 730 $1 validate +quit | grep -oE "Success.*bytes\)|ERROR.*"
+  local LISTE J M; LISTE=$(python3 -I /tmp/vpkls.py $P/${1}_dir.vpk)
+  J=$(echo "$LISTE" | grep -c "status_icons/maptoken_.*_png.vtex_c" || true)
+  M=$(echo "$LISTE" | grep -c "status_icons/service_medal_" || true)
+  echo "$1: pakette jeton resmi $J (20 olmalı), eski madalya resmi $M (0 olmalı)"
+  [ "$J" = 20 ] && [ "$M" = 0 ]
+}
 rm -rf "$IN"; mkdir -p "$IN"; chown cs2:cs2 "$IN"
-sudo -u cs2 /home/cs2/steamcmd/steamcmd.sh +force_install_dir "$IN" +login anonymous +workshop_download_item 730 $ROZET validate +quit | grep -oE "Success.*bytes\)|ERROR.*"
-LISTE=$(python3 -I /tmp/vpkls.py $P/${ROZET}_dir.vpk)
-J=$(echo "$LISTE" | grep -c "status_icons/maptoken_.*_png.vtex_c" || true)
-M=$(echo "$LISTE" | grep -c "status_icons/service_medal_" || true)
-echo "pakette jeton resmi: $J (20 olmalı), eski madalya resmi: $M (0 olmalı)"
-[ "$J" = 20 ] && [ "$M" = 0 ] || { echo "PAKET HAZIR DEĞİL: Workshop güncellemesi henüz inmedi ya da resimler pakete girmedi. Hiçbir şey değiştirilmedi."; exit 1; }
+if paket_hazir $HUD; then KAYNAK=$HUD; echo "TEK EKLENTİ: resimler ycc_hud'da, rozet eklentisi bırakılacak"
+elif paket_hazir $ROZET; then KAYNAK=$ROZET; echo "İKİ EKLENTİ: resimler ycc_rozet'te"
+else echo "PAKET HAZIR DEĞİL: Workshop güncellemesi henüz inmedi ya da resimler pakete girmedi. Hiçbir şey değiştirilmedi."; exit 1; fi
 [ "${1:-}" = uygula ] || { echo "Kontrol tamam. Uygulamak için: bash gecis.sh uygula"; exit 0; }
 
+P=$IN/steamapps/workshop/content/730/$KAYNAK
 systemctl stop cs2 cs2-ffa cs2-awp
 for d in /home/cs2/cs2 /home/cs2/ffa/oyun /home/cs2/awp/oyun; do
-  H=$d/game/bin/linuxsteamrt64/steamapps/workshop/content/730/$ROZET
-  mkdir -p $H; install -o cs2 -g cs2 -m 755 $P/${ROZET}_000.vpk $P/${ROZET}_dir.vpk $H/
+  H=$d/game/bin/linuxsteamrt64/steamapps/workshop/content/730/$KAYNAK
+  mkdir -p $H; install -o cs2 -g cs2 -m 755 $P/${KAYNAK}_000.vpk $P/${KAYNAK}_dir.vpk $H/
 done
+if [ "$KAYNAK" = "$HUD" ]; then   # rozet eklentisi artık indirilmez (AWP ana sunucunun dosyasını kullanır)
+  for f in /home/cs2/cs2/game/csgo/cfg/multiaddonmanager/multiaddonmanager.cfg /home/cs2/ffa/oyun/game/csgo/cfg/multiaddonmanager/multiaddonmanager.cfg; do
+    cp -p $f $f.yedek-20261119jeton; sed -i 's/mm_extra_addons\(\s*\)"3840799699,3842072928"/mm_extra_addons\1"3842072928"/' $f; grep -H "^mm_extra_addons " $f | cut -c1-90
+  done
+  sync; echo 2 > /proc/sys/vm/drop_caches
+fi
 # YccSkin (FaceitRozetleri varsayılanı yeni numaralar)
 S=/home/cs2/cs2/game/csgo/addons/counterstrikesharp/plugins/YccSkin
 cp -p $S/YccSkin.dll $S/YccSkin.dll.yedek-20261119jeton
