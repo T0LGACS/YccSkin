@@ -69,7 +69,8 @@ public partial class YccSkin
     {
         if (!Config.FaceitEtiketi || !Gercek(p) || !_faceit.TryGetValue(p!.SteamID, out var s) || s <= 0) return;
         var t = FaceitEtiketi(s);
-        if (p.Clan == t) return;
+        // YccTemel'in sezon VIP etiketi ("[S1 AIM #1]") FACEIT'in önüne geçer (2026-11-20)
+        if (p.Clan == t || System.Text.RegularExpressions.Regex.IsMatch(p.Clan, @"^\[S\d+ ")) return;
         p.Clan = t;
         Utilities.SetStateChanged(p, "CCSPlayerController", "m_szClan");
     }
