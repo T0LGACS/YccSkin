@@ -11,6 +11,10 @@ public class Ayarlar : BasePluginConfig
     [JsonPropertyName("Imza")] public string Imza { get; set; } = "55 48 89 E5 41 57 41 56 41 55 49 89 FD 41 54 53 48 89 F3 48 83 EC ? F3";
     [JsonPropertyName("On")] public string On { get; set; } = "{GREEN}[Skin]{DEFAULT}";
     [JsonPropertyName("Bekleme")] public float Bekleme { get; set; } = 2;   // iki seçim arası en az saniye
+    // Siteye yönlendirme (2026-12-09): UyariDakika içinde UyariSayi kez menü açan uyarılır; ilk açılışta bir kez ipucu
+    [JsonPropertyName("SiteAdres")] public string SiteAdres { get; set; } = "yccteam.com.tr/skin.html";
+    [JsonPropertyName("UyariSayi")] public int UyariSayi { get; set; } = 6;
+    [JsonPropertyName("UyariDakika")] public float UyariDakika { get; set; } = 2;
 
     // FACEIT rozeti (sunucu sahibi 2026-11-16): hiç rozet kaydı olmayan oyuncuya ilk girişte FACEIT seviyesine göre rozet takılır.
     // FACEIT sunucu firmalarının IP'lerini engellediği için istek Cloudflare'deki aracıdan (Worker) geçer: FaceitAdres aracının

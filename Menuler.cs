@@ -43,8 +43,21 @@ public partial class YccSkin
         if (!_secim.ContainsKey(p!.SteamID)) { Yaz(p, "{RED}Seçimlerin daha yükleniyor, birkaç saniye sonra tekrar dene."); return false; }
         if (_son.TryGetValue(p.SteamID, out var t) && (DateTime.UtcNow - t).TotalSeconds < Config.Bekleme) return false;
         _son[p.SteamID] = DateTime.UtcNow;
+        if (!_sayac.TryGetValue(p.SteamID, out var sc)) _sayac[p.SteamID] = sc = new SkinSayac();
+        if (sc.Kaydet(DateTime.UtcNow, Config.UyariSayi, TimeSpan.FromMinutes(Config.UyariDakika)))
+        {
+            Yaz(p, $"{{RED}}Skin seçerken oyunu bekletiyorsun!{{DEFAULT}} Tüm skin, bıçak ve eldivenleri {{GREEN}}{Config.SiteAdres}{{DEFAULT}} adresinden Steam ile girip seçebilirsin, oyunda anında değişir.");
+            p.PrintToCenter($"Skinleri sitede seç: {Config.SiteAdres}");
+        }
+        else if (!sc.IpucuVerildi)
+        {
+            sc.IpucuVerildi = true;
+            Yaz(p, $"İpucu: skinlerini oyunu bekletmeden {{GREEN}}{Config.SiteAdres}{{DEFAULT}} adresinden de seçebilirsin.");
+        }
         return true;
     }
+
+    private readonly Dictionary<ulong, SkinSayac> _sayac = new();
 
     private static string Isaret(bool secili, string ad) => secili ? "✓ " + ad : ad;
 
